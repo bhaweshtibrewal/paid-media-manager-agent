@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Paid Media Manager Agent"
+abstract: "Paid Media Manager Agent is a free, open-source AI agent skill. It plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/paid-media-manager-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI paid ads manager"
+  - "paid media plan"
+  - "ad campaign structure"
+  - "ad budget pacing"
+  - "ad creative tests"
+  - "lead quality by campaign"
+  - "search and social ads"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"

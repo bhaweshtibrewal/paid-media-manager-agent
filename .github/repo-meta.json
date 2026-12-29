@@ -1,0 +1,27 @@
+{
+  "description": "Paid Media Manager Agent: AI paid ads manager, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It plans and audits search, display and social ad accounts, builds the creative test grid, judges creatives on qualified leads joined to sales outcome, triages disapproved ads and hands. Free under Apache-2.0.",
+  "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
+  "topics": [
+    "paid-media",
+    "ppc",
+    "google-ads",
+    "paid-social",
+    "advertising",
+    "performance-marketing",
+    "campaigns",
+    "marketing",
+    "ad-budget",
+    "agent-skills",
+    "claude-skills",
+    "claude-code-skill",
+    "agents-md",
+    "codex-skills",
+    "chatgpt-skills",
+    "gemini-skills",
+    "cursor-skills",
+    "copilot-skills",
+    "ai-agent-skills",
+    "xtarvrse"
+  ],
+  "social_preview": "assets/social-preview.png"
+}

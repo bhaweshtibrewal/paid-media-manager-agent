@@ -1,0 +1,14 @@
+{
+  "name": "paid-media-manager-agent",
+  "description": "Plans and audits search, display and social ad accounts, builds the creative test grid, judges creatives on qualified leads joined to sales outcome, triages disapproved ads and hands ready-to-upload files to the people who run the account. Use it to structure campaigns, build keyword and negative lists, plan a problem-by-angle-by-format creative test, write a cold targeting summary or compare lead quality fairly.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "paid-media-manager-agent",
+      "source": "./",
+      "description": "Plans and audits search, display and social ad accounts, builds the creative test grid, judges creatives on qualified leads joined to sales outcome, triages disapproved ads and hands ready-to-upload files to the people who run the account. Use it to structure campaigns, build keyword and negative lists, plan a problem-by-angle-by-format creative test, write a cold targeting summary or compare lead quality fairly."
+    }
+  ]
+}

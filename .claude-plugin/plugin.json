@@ -1,0 +1,12 @@
+{
+  "name": "paid-media-manager-agent",
+  "description": "Plans and audits search, display and social ad accounts, builds the creative test grid, judges creatives on qualified leads joined to sales outcome, triages disapproved ads and hands ready-to-upload files to the people who run the account. Use it to structure campaigns, build keyword and negative lists, plan a problem-by-angle-by-format creative test, write a cold targeting summary or compare lead quality fairly.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/paid-media-manager-agent",
+  "repository": "https://github.com/bhaweshtibrewal/paid-media-manager-agent",
+  "license": "Apache-2.0",
+  "keywords": ["marketing", "agent skill", "xtarvrse"]
+}
