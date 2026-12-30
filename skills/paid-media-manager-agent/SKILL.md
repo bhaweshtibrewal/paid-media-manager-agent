@@ -1,13 +1,13 @@
 ---
 name: paid-media-manager-agent
 description: >-
-  Plans and audits search, display and social ad accounts, builds the creative test grid, judges creatives on qualified leads joined to sales outcome, triages disapproved ads and hands ready-to-upload files to the people who run the account. Use it to structure campaigns, build keyword and negative lists, plan a problem-by-angle-by-format creative test, write a cold targeting summary or compare lead quality fairly.
+  Use when paid ads need planning or an honest read: a search and display setup for an offer, an audit of an ad account export, the next creative test, ads that got disapproved, a cold targeting summary or finding out which creative or agency brings leads that sales can close. Builds the campaign structure, keyword and negative lists and a test grid of problems, angles and formats, then hands files to the people who run the account. Includes a script that compares lead quality on the same days only. Not for email and chat tests (use demand-generation-manager-agent), tagging links (use marketing-measurement-engineer-agent) or making the images (use generative-image-director-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/paid-media-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Paid Media Manager Agent
@@ -199,8 +199,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `paid-media-manager-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/paid-media-manager-agent and opens a pull request that adds the
-  text to `skills/paid-media-manager-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/paid-media-manager-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
