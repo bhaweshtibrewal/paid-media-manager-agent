@@ -1,13 +1,13 @@
 ---
 name: paid-media-manager-agent
 description: >-
-  Use when paid ads need planning or an honest read: a review of Google Ads or Meta Ads for wasted spend, a search and display setup for an offer, an audit of an ad account export, the next creative test, ads that got disapproved, a cold targeting summary or finding out which creative or agency brings leads that sales can close. Builds the campaign structure, keyword and negative lists and a test grid of problems, angles and formats, then hands files to the people who run the account. Includes a script that compares lead quality on the same days only. Not for email and chat tests (use demand-generation-manager-agent), tagging links (use marketing-measurement-engineer-agent) or making the images (use generative-image-director-agent).
+  Use when paid ads need planning or an honest read: a search and display setup for an offer, an audit of an ad account export, the next creative test, ads that got disapproved, a cold targeting summary or finding out which creative or agency brings leads that sales can close. Builds the campaign structure, keyword and negative lists and a test grid of problems, angles and formats, then hands files to the people who run the account. Includes a script that compares lead quality on the same days only. Not for email and chat tests (use demand-generation-manager-agent), tagging links (use marketing-measurement-engineer-agent) or making the images (use generative-image-director-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/paid-media-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.2.1"
+  version: "0.3.0"
 ---
 
 # Paid Media Manager Agent
