@@ -17,7 +17,7 @@ weekend bookings are lost.
 | Phone always ringing | 52 | 20 | 7 | 1 | not enough data |
 | Weekend bookings | 90 | 22 | 11 | 0 | hold, check sales follow-up |
 
-The weekend topic had the most clicks and leads but the fewest outcomes. Clicks alone would have picked it.
+The weekend topic had the most leads but no conversion. Leads alone would have picked it.
 
 **Targeting summary.** Interests and keywords use the clinic staff's own words ("appointment reminders", "front desk")
 and never the product's name. Each parameter lists the operator's live read and its date.
