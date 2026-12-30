@@ -37,3 +37,41 @@ def test_unknown_status_is_unqualified():
 def test_no_overlap():
     shared, table = lw.compare(rows(("a", "2030-01-01", "qualified", ""), ("b", "2030-01-02", "qualified", "")))
     assert shared == [] and table == []
+
+
+def test_few_leads_keep_the_shared_range_not_only_shared_days():
+    r = rows(("a", "2030-01-01", "qualified", "1"), ("a", "2030-01-04", "qualified", "2"), ("a", "2030-01-08", "invalid", "3"),
+             ("b", "2030-01-02", "qualified", "4"), ("b", "2030-01-04", "invalid", "5"), ("b", "2030-01-09", "qualified", "6"))
+    shared, table = lw.compare(r)
+    assert (shared[0], shared[-1], len(shared)) == ("2030-01-02", "2030-01-08", 7)
+    assert {t["source"]: t["leads"] for t in table} == {"a": 2, "b": 2}
+
+
+def _main(text, *flags):
+    import contextlib, io, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        p = pathlib.Path(tmp, "l.csv")
+        p.write_text(text, encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            try:
+                return lw.main([str(p), "--profile", str(pathlib.Path(tmp, "none.md")), *flags]), out.getvalue()
+            except SystemExit as e:
+                return e.code, out.getvalue()
+
+
+def test_bad_files_never_pass():
+    head = "source,date,status\n"
+    assert "missing column" in str(_main("")[0])
+    assert "missing column 'status'" in str(_main("source,date\na,2030-01-01\n")[0])
+    assert "not a date" in str(_main(head + "a,01/02/2030,qualified\n")[0])
+    assert _main(head)[0] == 2
+    assert _main(head + "a,2030-01-01,qualified\n")[0] == 2
+    rc, said = _main(head + '"a, east",2030-01-01,qualified\nb,2030-01-08,invalid\nb,2030-01-01,qualified\n"a, east",2030-01-08,qualified\n')
+    assert rc == 1 and "a, east | 2 | 100.0" in said and "under 10 leads" in said
+
+
+def test_from_and_to_show_a_silent_source():
+    text = "source,date,status\na,2030-01-02,qualified\nb,2030-01-20,qualified\n"
+    rc, said = _main(text, "--from", "2030-01-01", "--to", "2030-01-10")
+    assert rc == 1 and "b | 0 |" in said

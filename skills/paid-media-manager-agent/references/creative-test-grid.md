@@ -1,6 +1,7 @@
 # Creative test grid and verdict rule
 
-Every size and threshold below is a parameter the user sets.
+Every size and threshold below is a parameter the user sets. First run `scripts/budget_fit.py --things N` with the number
+of cells you plan: it says how many the money can judge. On a few hundred a month that is one or two ads and no grid.
 
 ## 1. Lock the topic list
 

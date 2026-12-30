@@ -2,6 +2,14 @@
 
 All notable changes to Paid Media Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New `scripts/budget_fit.py`: from the budget, the click price, the profit per customer and the share of leads that buy it works out the most a lead may cost, the break-even rate of the page, the amount at which to stop and how many ads the money can judge.
+- New `references/small-budget-start.md`: one campaign for one person, the settings that spend money by themselves (each with its help page), first negative keywords and the first four weeks.
+- `scripts/lead_window.py` now uses the range of days all sources ran. Before, it kept only days on which every source had a lead, so with few leads it threw most of them away. It also takes `--from` and `--to`, warns under 10 leads and names a bad date or a missing column.
+- The worked example starts with one person and 500 a month. The larger account follows.
+- `SKILL.md` is shorter and gives the sum before any plan.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

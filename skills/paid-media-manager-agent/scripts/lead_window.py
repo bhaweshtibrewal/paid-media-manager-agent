@@ -1,42 +1,59 @@
 #!/usr/bin/env python3
 """Compare lead quality across sources on the same days only.
 
-usage: lead_window.py leads.csv [--min-days N]
+usage: lead_window.py leads.csv [--min-days N] [--from YYYY-MM-DD] [--to YYYY-MM-DD]
 
 CSV columns: source, date (YYYY-MM-DD), status. Optional: contact (any stable key, used to count repeats).
 Status words: qualified, unqualified, invalid, duplicate (case ignored). Anything else counts as unqualified.
-Only dates that every source has are kept, so a long run is never compared with a short one.
+The window runs from the day the last source starts to the day the first source ends, so a long run is never
+compared with a short one. A day without a lead inside the window counts: no lead that day is a result too.
+The start and end are read from the leads. If you know when each campaign ran, give --from and --to.
 Standard library only.
 """
 import argparse
 import csv
+import datetime
 import sys
 from collections import defaultdict
 
 KNOWN = {"qualified", "unqualified", "invalid", "duplicate"}
 
 
+def day(text):
+    try:
+        return datetime.date.fromisoformat(text.strip())
+    except ValueError:
+        raise SystemExit(f"lead_window: \"{text}\" is not a date like 2026-11-09")
+
+
 def load(path):
-    with open(path, newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            reader = csv.DictReader(fh)
+            names = reader.fieldnames or []
+            rows = [{k: v or "" for k, v in r.items() if k} for r in reader]
+    except (OSError, UnicodeDecodeError) as e:
+        raise SystemExit(f"lead_window: cannot read {path}: {e}")
     for need in ("source", "date", "status"):
-        if rows and need not in rows[0]:
+        if need not in names:
             raise SystemExit(f"lead_window: missing column '{need}'")
     return rows
 
 
-def compare(rows):
+def compare(rows, first=None, last=None):
     days = defaultdict(set)
     for r in rows:
-        days[r["source"].strip()].add(r["date"].strip())
+        days[r["source"].strip()].add(day(r["date"]))
     if not days:
         return [], []
-    shared = sorted(set.intersection(*days.values()))
+    start = first or max(min(d) for d in days.values())
+    end = last or min(max(d) for d in days.values())
+    shared = [(start + datetime.timedelta(n)).isoformat() for n in range((end - start).days + 1)]
     keep = set(shared)
     stats = defaultdict(lambda: defaultdict(int))
     seen = defaultdict(set)
     for r in rows:
-        if r["date"].strip() not in keep:
+        if day(r["date"]).isoformat() not in keep:
             continue
         src = r["source"].strip()
         st = r["status"].strip().lower()
@@ -48,10 +65,15 @@ def compare(rows):
             seen[src].add(contact)
         stats[src]["total"] += 1
         stats[src][st] += 1
+    if not stats:
+        return [], []
     table = []
-    for src in sorted(stats):
+    for src in sorted(days):  # a source with no lead in the window stays in the table with 0
         s = stats[src]
         t = s["total"]
+        if not t:
+            table.append({"source": src, "leads": 0, "qualified_pct": 0.0, "invalid_pct": 0.0, "duplicate_pct": 0.0})
+            continue
         table.append({"source": src, "leads": t,
                       "qualified_pct": round(100 * s["qualified"] / t, 1),
                       "invalid_pct": round(100 * s["invalid"] / t, 1),
@@ -113,10 +135,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("csv")
     ap.add_argument("--min-days", type=int, default=7)
+    ap.add_argument("--from", dest="first", type=day)
+    ap.add_argument("--to", dest="last", type=day)
     a = ap.parse_args(argv)
-    shared, table = compare(load(a.csv))
+    shared, table = compare(load(a.csv), a.first, a.last)
     if not shared:
-        print("No date is shared by every source. Nothing to compare.")
+        print("No days are shared by every source, or the file has no leads in them. Nothing to compare.")
+        return 2
+    if len(table) < 2:
+        print(f"Only one source ({table[0]['source']}). There is nothing to compare it with.")
         return 2
     print(f"Window: {shared[0]} to {shared[-1]} ({len(shared)} shared days)")
     print("source | leads | qualified % | invalid % | duplicate %")
@@ -124,6 +151,10 @@ def main(argv=None):
         print(f"{r['source']} | {r['leads']} | {r['qualified_pct']} | {r['invalid_pct']} | {r['duplicate_pct']}")
     if len(shared) < a.min_days:
         print(f"Warning: only {len(shared)} shared days. Treat the result as early.")
+        return 1
+    few = [r["source"] for r in table if r["leads"] < 10]
+    if few:
+        print("Warning: under 10 leads from " + ", ".join(few) + ". One or two leads would change the picture.")
         return 1
     return 0
 

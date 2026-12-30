@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/paid-media-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/paid-media-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -23,11 +23,30 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>Says if the ads can pay, before you spend</h3>
+
+In go 500 a month, 2.10 to 6.40 a click, 300 left per customer, 1 lead in 5 buys and 4 visitors in 100 who ask. Part of a captured run of
+`budget_fit.py`:
+
+```text
+$ python3 budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36
+VERDICT: ONLY WITH A CAP. It pays below 2.40 a click. Set that as the maximum bid.
+
+STOP at 180 spent with no lead at all. If leads really came at 60, that would happen 1 time in 20.
+  after 300: 5 leads were due, stop at 1 or fewer
+  after 480: 8 leads were due, stop at 4 or fewer
+
+THINGS YOU CAN TEST: 2. Each ad or keyword group needs 180 before it can be judged.
+36 things need 6,480. Keep the best 2.
+```
+
+The stop amount is set before the first day. "DO NOT START" is one of the answers.
+
 <h3>Compared on the same days</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Compared on the same days: a captured run" width="470">
 
-It keeps only the dates every source has, so a long campaign is never set against a short one.
+It uses only the days every source ran, so a long campaign is never set against a short one.
 
 <br clear="all">
 
@@ -60,6 +79,8 @@ Cold targeting uses the words buyers use at work.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
+- Works out from four numbers if a budget can pay, the most a lead may cost, when to stop and how many ads the money can judge, with `scripts/budget_fit.py`.
+- Sets up one campaign for one person: the settings that spend money by themselves, the first negative keywords and the first four weeks.
 - Maps each buyer intent to its own campaign and network, with prospecting and remarketing kept apart.
 - Builds creatives as a test grid: a locked list of buyer problems, times angles, times copy versions, in every format, per market.
 - Judges each creative on qualified leads joined to the sales outcome, never on clicks, against your own campaigns on the same days.
@@ -80,6 +101,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/paid-media-manager-agent
 cd paid-media-manager-agent/examples
+python3 ../skills/paid-media-manager-agent/scripts/budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36
 python3 ../skills/paid-media-manager-agent/scripts/lead_window.py leads.csv
 python3 ../skills/paid-media-manager-agent/scripts/lead_window.py early.csv
 ```
@@ -115,10 +137,9 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/paid-media-manager-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your ad account export and landing pages, then asks what counts as a confirmed lead. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+The skill works first and sets up later. It asks three things (money a month, what a customer leaves, how many leads buy)
+and answers with a verdict and a stop amount. It can save your answers in `.crew/paid-media-manager-agent.md`, next to `.crew/profile.md` (shared by
+every crew member), after you agree. Say "reconfigure" later to change them. No secrets are stored, only environment variable names.
 
 ## How it works
 
@@ -283,9 +304,10 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/paid-media-manager-agent/SKILL.md  the workflow (Agent Skills format)
 AGENTS.md                         the same workflow for other agents
-skills/paid-media-manager-agent/references/   structure playbook, disapproval triage, hand-off pack
+skills/paid-media-manager-agent/references/   small budget start, structure, creative grid, disapprovals, hand-off pack, worked examples
 skills/paid-media-manager-agent/scripts/lead_window.py   same-window lead quality compare
 tests/                            plain-assert tests (python3 tests/run_all.py)
+skills/paid-media-manager-agent/scripts/budget_fit.py   break-even, stop amount and how many ads to test
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   single-plugin marketplace
