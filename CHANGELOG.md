@@ -2,6 +2,12 @@
 
 All notable changes to Paid Media Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Paid Media Manager: know if ads can pay before you spend". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 Fixes to `lead_window.py`. If your lead list has repeats, mixed spellings or your own status words, compare again: the shares could be wrong.
