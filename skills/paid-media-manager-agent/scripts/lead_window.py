@@ -4,7 +4,10 @@
 usage: lead_window.py leads.csv [--min-days N] [--from YYYY-MM-DD] [--to YYYY-MM-DD]
 
 CSV columns: source, date (YYYY-MM-DD), status. Optional: contact (any stable key, used to count repeats).
-Status words: qualified, unqualified, invalid, duplicate (case ignored). Anything else counts as unqualified.
+Status words: qualified, unqualified, invalid, duplicate (case ignored). Anything else counts as unqualified and is
+named in a warning. Source names in another case are one source. A contact that comes twice from one source counts once,
+with the best status it reached; the other rows are duplicates.
+Exit code: 0 compared, 1 compared with a warning, 2 nothing was compared.
 The window runs from the day the last source starts to the day the first source ends, so a long run is never
 compared with a short one. A day without a lead inside the window counts: no lead that day is a result too.
 The start and end are read from the leads. If you know when each campaign ran, give --from and --to.
@@ -13,37 +16,69 @@ Standard library only.
 import argparse
 import csv
 import datetime
+import io
 import sys
 from collections import defaultdict
 
-KNOWN = {"qualified", "unqualified", "invalid", "duplicate"}
+KNOWN = ("qualified", "unqualified", "invalid", "duplicate")  # best first
+
+
+class Stop(Exception):
+    """Nothing could be compared: exit 2 and one line that says why."""
 
 
 def day(text):
     try:
         return datetime.date.fromisoformat(text.strip())
     except ValueError:
-        raise SystemExit(f"lead_window: \"{text}\" is not a date like 2026-11-09")
+        raise Stop(f"\"{text}\" is not a date like 2026-11-09") from None
 
 
-def load(path):
+def load(path, skipped=None):
+    """Rows with lower-case column names. Empty rows are dropped, rows without a source or a date go to skipped."""
     try:
-        with open(path, newline="", encoding="utf-8-sig") as fh:
-            reader = csv.DictReader(fh)
-            names = reader.fieldnames or []
-            rows = [{k: v or "" for k, v in r.items() if k} for r in reader]
-    except (OSError, UnicodeDecodeError) as e:
-        raise SystemExit(f"lead_window: cannot read {path}: {e}")
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+        first = text.lstrip().split("\n", 1)[0]
+        table = list(csv.reader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=first.count)))
+    except (OSError, UnicodeDecodeError, csv.Error) as e:
+        raise Stop(f"cannot read {path}: {e}") from None
+    names = [n.strip().lower() for n in table[0]] if table else []
     for need in ("source", "date", "status"):
         if need not in names:
-            raise SystemExit(f"lead_window: missing column '{need}'")
+            raise Stop(f"missing column '{need}'")
+    rows = []
+    for no, line in enumerate(table[1:], 2):
+        r = dict.fromkeys(names, "") | dict(zip(names, (c.strip() for c in line)))
+        if not any(r.values()):
+            continue  # Excel leaves lines with only commas
+        if r["source"] and r["date"]:
+            rows.append(r)
+        elif skipped is not None:
+            skipped.append(no)
     return rows
 
 
-def compare(rows, first=None, last=None):
-    days = defaultdict(set)
+def source_key(name):
+    return " ".join(name.split()).casefold()
+
+
+def odd_statuses(rows):
+    """Status words outside the list, with how often each came. They are counted as unqualified."""
+    odd = defaultdict(int)
     for r in rows:
-        days[r["source"].strip()].add(day(r["date"]))
+        word = (r["status"] or "").strip()
+        if word.lower() not in KNOWN:
+            odd[word or "(empty)"] += 1
+    return dict(odd)
+
+
+def compare(rows, first=None, last=None):
+    days, names = defaultdict(set), {}
+    for r in rows:
+        src = names.setdefault(source_key(r["source"]), r["source"].strip())
+        days[src].add(day(r["date"]))
     if not days:
         return [], []
     start = first or max(min(d) for d in days.values())
@@ -51,18 +86,23 @@ def compare(rows, first=None, last=None):
     shared = [(start + datetime.timedelta(n)).isoformat() for n in range((end - start).days + 1)]
     keep = set(shared)
     stats = defaultdict(lambda: defaultdict(int))
-    seen = defaultdict(set)
+    best = defaultdict(dict)
     for r in rows:
         if day(r["date"]).isoformat() not in keep:
             continue
-        src = r["source"].strip()
-        st = r["status"].strip().lower()
+        src = names[source_key(r["source"])]
+        st = (r["status"] or "").strip().lower()
         st = st if st in KNOWN else "unqualified"
         contact = (r.get("contact") or "").strip().lower()
-        if contact and contact in seen[src]:
+        if contact and contact in best[src]:
+            old = best[src][contact]
+            if KNOWN.index(st) < KNOWN.index(old):  # the same person got further: count that, once
+                stats[src][old] -= 1
+                stats[src][st] += 1
+                best[src][contact] = st
             st = "duplicate"
-        if contact:
-            seen[src].add(contact)
+        elif contact:
+            best[src][contact] = st
         stats[src]["total"] += 1
         stats[src][st] += 1
     if not stats:
@@ -131,6 +171,14 @@ def _with_crew_profile(argv):
 
 
 def main(argv=None):
+    try:
+        return run(argv)
+    except Stop as e:
+        print(f"lead_window: nothing was compared: {e}")
+        return 2
+
+
+def run(argv=None):
     argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("csv")
@@ -138,7 +186,9 @@ def main(argv=None):
     ap.add_argument("--from", dest="first", type=day)
     ap.add_argument("--to", dest="last", type=day)
     a = ap.parse_args(argv)
-    shared, table = compare(load(a.csv), a.first, a.last)
+    skipped = []
+    rows = load(a.csv, skipped)
+    shared, table = compare(rows, a.first, a.last)
     if not shared:
         print("No days are shared by every source, or the file has no leads in them. Nothing to compare.")
         return 2
@@ -149,6 +199,14 @@ def main(argv=None):
     print("source | leads | qualified % | invalid % | duplicate %")
     for r in table:
         print(f"{r['source']} | {r['leads']} | {r['qualified_pct']} | {r['invalid_pct']} | {r['duplicate_pct']}")
+    warned = False
+    if skipped:
+        print(f"Warning: {len(skipped)} row(s) without a source or a date were left out: line {', '.join(map(str, skipped[:10]))}.")
+        warned = True
+    odd = odd_statuses([r for r in rows if shared[0] <= day(r["date"]).isoformat() <= shared[-1]])
+    if odd:
+        print("Warning: status words outside the list were counted as unqualified: " + ", ".join(f"{w} ({n})" for w, n in odd.items()) + ".")
+        warned = True
     if len(shared) < a.min_days:
         print(f"Warning: only {len(shared)} shared days. Treat the result as early.")
         return 1
@@ -156,7 +214,7 @@ def main(argv=None):
     if few:
         print("Warning: under 10 leads from " + ", ".join(few) + ". One or two leads would change the picture.")
         return 1
-    return 0
+    return 1 if warned else 0
 
 
 if __name__ == "__main__":

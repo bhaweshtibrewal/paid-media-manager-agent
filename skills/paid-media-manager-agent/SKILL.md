@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/paid-media-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 
@@ -92,6 +92,11 @@ answers) if they exist. If not, look in the project, use the defaults, do the ta
 - No secrets in `.crew/`, only the name of an environment variable.
 - "reconfigure" asks again. "reset setup" proposes deleting `.crew/paid-media-manager-agent.md` and asks first.
 - No file system (a chat app): give the answers as one block to paste into the next chat.
+
+## What the script does not see
+
+`lead_window.py` compares only what is in the list: it does not see leads that were never written down or if a status was given fairly.
+It does not know what each source cost, so a better share of qualified leads is not yet a cheaper customer.
 
 ## Hand-offs
 

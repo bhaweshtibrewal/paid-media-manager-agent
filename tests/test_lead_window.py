@@ -62,9 +62,9 @@ def _main(text, *flags):
 
 def test_bad_files_never_pass():
     head = "source,date,status\n"
-    assert "missing column" in str(_main("")[0])
-    assert "missing column 'status'" in str(_main("source,date\na,2030-01-01\n")[0])
-    assert "not a date" in str(_main(head + "a,01/02/2030,qualified\n")[0])
+    assert "missing column" in _main("")[1]
+    assert "missing column 'status'" in _main("source,date\na,2030-01-01\n")[1]
+    assert "not a date" in _main(head + "a,01/02/2030,qualified\n")[1]
     assert _main(head)[0] == 2
     assert _main(head + "a,2030-01-01,qualified\n")[0] == 2
     rc, said = _main(head + '"a, east",2030-01-01,qualified\nb,2030-01-08,invalid\nb,2030-01-01,qualified\n"a, east",2030-01-08,qualified\n')

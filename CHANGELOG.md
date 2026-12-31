@@ -2,6 +2,16 @@
 
 All notable changes to Paid Media Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+Fixes to `lead_window.py`. If your lead list has repeats, mixed spellings or your own status words, compare again: the shares could be wrong.
+
+- Fixed: "Google" and "google" were two sources, which also cut the shared days. They are one source now.
+- Fixed: a contact that was first unqualified and later qualified counted as unqualified. A contact now counts once with the best status it reached.
+- Fixed: a status word that is not on the list, or an empty cell, was counted as unqualified without a word. It still is, but the words are named in a warning and the exit code is 1.
+- Fixed: a last line with only commas, as Excel leaves it, stopped the comparison. It is ignored now. Rows without a source or a date are left out and named.
+- Fixed: a missing file, a missing column or a wrong date is now exit 2, not 1. Semicolons, tabs and column names in capitals are read.
+
 ## v0.5.0
 
 - New `scripts/budget_fit.py`: from the budget, the click price, the profit per customer and the share of leads that buy it works out the most a lead may cost, the break-even rate of the page, the amount at which to stop and how many ads the money can judge.
