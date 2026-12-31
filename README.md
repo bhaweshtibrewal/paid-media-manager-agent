@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Paid Media Manager Agent: Plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Paid Media Manager Agent: Find out if ads can pay for you before you spend anything. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Paid Media Manager Agent: AI paid ads manager
 
-<h3>See which ads bring leads that sales can close, not only clicks.</h3>
+<h3>Find out if ads can pay for you before you spend anything.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: the topic with the most leads closed none, while a topic with fewer leads closed four." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of budget_fit.py on invented figures: what a lead may cost, a verdict of only with a cap and the amount at which to stop." width="100%"></picture></p>
 
 </div>
 
@@ -47,18 +47,7 @@ You set the minimum. A topic below it stays open and is not called a loser.
 
 <br clear="all">
 
-<h3>Buyer words, not your product name</h3>
-
-<img align="right" src="assets/row-4.svg" alt="Buyer words, not your product name: quoted from the worked example" width="470">
-
-Cold targeting uses the words buyers use at work.
-
-<br clear="all">
-
 **What it won't do:** email and chat tests (use the [Demand Generation Manager Agent](https://github.com/bhaweshtibrewal/demand-generation-manager-agent)), tagging links (use the [Marketing Measurement Engineer Agent](https://github.com/bhaweshtibrewal/marketing-measurement-engineer-agent)) or making the images (use the [Generative Image Director Agent](https://github.com/bhaweshtibrewal/generative-image-director-agent)).
-
-**What the script does not see:** `lead_window.py` compares only what is in the list: it does not see leads that were never written down or if a status was given fairly.
-It does not know what each source cost, so a better share of qualified leads is not yet a cheaper customer.
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -104,7 +93,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/paid-media-manager-agent
 cd paid-media-manager-agent/examples
-python3 ../skills/paid-media-manager-agent/scripts/budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36
+python3 ../skills/paid-media-manager-agent/scripts/budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36 | head -16
 python3 ../skills/paid-media-manager-agent/scripts/lead_window.py leads.csv
 python3 ../skills/paid-media-manager-agent/scripts/lead_window.py early.csv
 ```
