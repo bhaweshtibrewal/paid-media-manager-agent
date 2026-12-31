@@ -19,28 +19,9 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Paid Media Manager Agent** is a free, open-source AI agent skill. It plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Paid Media Manager Agent** is a free, open-source AI agent skill. It works out if ads can pay at your budget and click price and at what amount to stop, before you spend. It also plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
-
-<h3>Says if the ads can pay, before you spend</h3>
-
-In go 500 a month, 2.10 to 6.40 a click, 300 left per customer, 1 lead in 5 buys and 4 visitors in 100 who ask. Part of a captured run of
-`budget_fit.py`:
-
-```text
-$ python3 budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36
-VERDICT: ONLY WITH A CAP. It pays below 2.40 a click. Set that as the maximum bid.
-
-STOP at 180 spent with no lead at all. If leads really came at 60, that would happen 1 time in 20.
-  after 300: 5 leads were due, stop at 1 or fewer
-  after 480: 8 leads were due, stop at 4 or fewer
-
-THINGS YOU CAN TEST: 2. Each ad or keyword group needs 180 before it can be judged.
-36 things need 6,480. Keep the best 2.
-```
-
-The stop amount is set before the first day. "DO NOT START" is one of the answers.
 
 <h3>Compared on the same days</h3>
 
@@ -81,6 +62,25 @@ It does not know what each source cost, so a better share of qualified leads is 
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+### Says if the ads can pay, before you spend
+
+In go 500 a month, 2.10 to 6.40 a click, 300 left per customer, 1 lead in 5 buys and 4 visitors in 100 who ask. Part of a captured run of
+`budget_fit.py`:
+
+```text
+$ python3 budget_fit.py --budget 500 --cpc 2.10-6.40 --profit 300 --close 20 --rate 4 --things 36
+VERDICT: ONLY WITH A CAP. It pays below 2.40 a click. Set that as the maximum bid.
+
+STOP at 180 spent with no lead at all. If leads really came at 60, that would happen 1 time in 20.
+  after 300: 5 leads were due, stop at 1 or fewer
+  after 480: 8 leads were due, stop at 4 or fewer
+
+THINGS YOU CAN TEST: 2. Each ad or keyword group needs 180 before it can be judged.
+36 things need 6,480. Keep the best 2.
+```
+
+The stop amount is set before the first day. "DO NOT START" is one of the answers.
 
 - Works out from four numbers if a budget can pay, the most a lead may cost, when to stop and how many ads the money can judge, with `scripts/budget_fit.py`.
 - Sets up one campaign for one person: the settings that spend money by themselves, the first negative keywords and the first four weeks.
@@ -228,7 +228,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Paid Media Manager Agent?
 
-Paid Media Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account.
+Paid Media Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It works out if ads can pay at your budget and click price and at what amount to stop, before you spend. It also plans and audits search, display and social ad accounts, triages disapproved ads and hands ready-to-upload files to the people who run the account.
 
 ### Is Paid Media Manager Agent a Claude skill?
 
