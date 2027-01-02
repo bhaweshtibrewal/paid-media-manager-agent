@@ -2,6 +2,10 @@
 
 All notable changes to Paid Media Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.5
+
+- Fixed: a saved answer from `.crew/` won over an option that you typed in its short form. Typing the start of an option now counts the same as typing it in full.
+
 ## v0.5.4
 
 **If you write decimals with a comma, run `budget_fit.py` again: a click price of `2,10` was read as 210.**
