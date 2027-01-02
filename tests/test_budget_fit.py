@@ -57,3 +57,26 @@ def test_bad_input_stops_with_a_reason():
 def test_stop_counts_against_the_poisson_table():
     # P(X<=0|3)=.050, P(X<=1|5)=.040 and P(X<=2|5)=.125, P(X<=4|8)=.0996, P(X<=7|12)=.0895
     assert [bf.stop_count(k) for k in (2, 3, 5, 8, 12)] == [-1, 0, 1, 4, 7]
+
+
+# Mistakes found on 2027-01-02.
+def test_a_decimal_comma_is_never_read_as_a_hundred_times_more():
+    for line in (BASE + "2,10-6,40", BASE + "1,5", BASE + "0,50", "--budget|1,234,50|--profit|300|--close|20|--cpc|2", "--budget|500|--profit|300|--close|2,5|--cpc|2"):
+        rc, said = run(line)
+        assert rc == 2 and "Write it like 1,234.50" in said, (line, said)
+    for text, want in (("1,234", 1234), ("1,234,567.5", 1234567.5), ("1,00,000", 100000), ("12,34,567", 1234567), ("2.10", 2.1)):
+        assert bf.num(text) == want, text
+
+
+def test_money_that_is_exactly_enough_is_enough():
+    said = run("--budget|21|--profit|100|--close|7|--cpc|0.1")[1]
+    assert "TEST: 1." in said and "ends first" not in said and " 210" in said, said
+    assert "TEST: 20." in run("--budget|420|--profit|100|--close|7|--cpc|2")[1]
+
+
+def test_a_share_below_one_is_shown_as_it_was_read():
+    said = run("--budget|500|--profit|300|--close|0.2|--cpc|2|--rate|0.5")[1]
+    assert "0.2% of leads buy" in said and "--close 0.2 was read as 0.2 in 100" in said and "--rate 0.5 was read as 0.5 in 100" in said, said
+    said = run("--budget|500|--profit|300|--close|2.5|--cpc|2")[1]
+    assert "2.5% of leads buy" in said and "was read as" not in said, said
+    assert "(a customer leaves 300, 20% of leads buy)" in run(BASE + "2")[1]

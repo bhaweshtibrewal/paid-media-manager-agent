@@ -24,7 +24,7 @@ NO_LEAD = 3  # after 3 leads' worth of money with none, chance alone explains it
 
 def num(text):
     t = re.sub(r"[\s$€£₹%]", "", str(text))
-    if not re.fullmatch(r"\d+(\.\d+)?|\d{1,3}(,\d{2,3})*(\.\d+)?", t) or float(t.replace(",", "")) <= 0:
+    if not re.fullmatch(r"\d+(\.\d+)?|\d{1,3}(,\d{2,3})*,\d{3}(\.\d+)?", t) or float(t.replace(",", "")) <= 0:
         raise argparse.ArgumentTypeError(f"\"{text}\" is not a number above 0. Write it like 1,234.50")
     return float(t.replace(",", ""))
 
@@ -60,14 +60,14 @@ def m(x):
 
 
 def work(budget, cpc, profit, close, rate=None, things=None, months=1.0):
-    worth = profit * close
+    worth = round(profit * close, 9)  # 100 times 0.07 is a hair above 7 in a computer, and money that is just enough would not be
     out = [f"A month: {m(budget)}. Set {m(budget / DAYS)} a day. Google may spend up to {m(2 * budget / DAYS)} on one day and evens it out.",
-           f"The most a lead may cost you: {m(worth)} (a customer leaves {m(profit)}, {close:.0%} of leads buy).", ""]
+           f"The most a lead may cost you: {m(worth)} (a customer leaves {m(profit)}, {100 * close:.4g}% of leads buy).", ""]
     ends = [("cheap click", cpc[0])] + ([("dear click", cpc[1])] if cpc[1] > cpc[0] else [])
     if len(ends) == 1:
         ends = [("your click", cpc[0])]
     table = [[""] + [f"{n} {m(c)}" for n, c in ends],
-             ["Clicks a month"] + [f"{int(budget // c)}" for _, c in ends],
+             ["Clicks a month"] + [f"{int(round(budget / c, 6))}" for _, c in ends],
              ["To break even, visitors who must become a lead"] + [f"{c / worth:.1%}" for _, c in ends]]
     if rate:
         table += [[f"Leads a month at {rate:.1%}"] + [f"{budget / c * rate:.1f}" for _, c in ends],
@@ -93,10 +93,10 @@ def work(budget, cpc, profit, close, rate=None, things=None, months=1.0):
     total = budget * months
     out += ["", f"STOP at {m(stop)} spent with no lead at all. If leads really came at {m(worth)}, that would happen 1 time in 20."]
     if total < stop:
-        out.append(f"Your money ends first: {m(total)} is too little to judge even one ad. You need {m(stop)}, or {math.ceil(stop / budget)} months.")
+        out.append(f"Your money ends first: {m(total)} is too little to judge even one ad. You need {m(stop)}, or {math.ceil(round(stop / budget, 6))} months.")
     rows = [k for k in (5, 8, 12, 20) if k * worth <= max(total, 5 * worth)]
     out += [f"  after {m(k * worth)}: {k} leads were due, stop at {stop_count(k)} or fewer" for k in rows]
-    fit = int(total // stop)
+    fit = int(round(total / stop, 6))
     out += ["", f"THINGS YOU CAN TEST: {fit}. Each ad or keyword group needs {m(stop)} before it can be judged."]
     if things and things > fit:
         out.append(f"{things:g} things need {m(things * stop)}. " + (f"Keep the best {fit}." if fit else "Start with one and more money, or do not start."))
@@ -119,6 +119,9 @@ def main(argv=None):
     ap.add_argument("--months", type=num, default=1.0)
     a = ap.parse_args(argv)
     print(work(a.budget, a.cpc, a.profit, a.close, a.rate, a.things, a.months))
+    for flag, share in (("--close", a.close), ("--rate", a.rate)):
+        if share and share < 0.01:
+            print(f"\nNOTE: {flag} {100 * share:.4g} was read as {100 * share:.4g} in 100. If you meant {100 * share:.0%}, write {1e4 * share:.4g}.")
     print("\nThese are sums on your figures, not a forecast. Put in the real click price and lead rate after the first week.")
     return 0
 

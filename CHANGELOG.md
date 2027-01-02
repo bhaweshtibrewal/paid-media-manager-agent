@@ -2,6 +2,15 @@
 
 All notable changes to Paid Media Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.4
+
+**If you write decimals with a comma, run `budget_fit.py` again: a click price of `2,10` was read as 210.**
+
+- Fixed: a comma before one or two last digits was dropped, so the sum was a hundred times too high. The script stops now and asks for 2.10. Thousands such as 1,234 and 1,00,000 are read as before.
+- Fixed: money that was exactly enough for one test could be called too little, because of how a computer rounds.
+- Fixed: 2.5 leads in 100 were shown as 2% and 0.2 as 0%. The sums were right.
+- New note when `--close` or `--rate` is below 1, because 0.2 means 0.2 in 100 and not 20%.
+
 ## v0.5.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.
